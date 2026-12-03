@@ -336,6 +336,24 @@ admin権限ユーザーのみ利用可能：
 
 - **frontend**: `COMMIT_HASH` - バージョン情報表示用のコミットハッシュ
 
+### CSRF対策
+
+署名付き double-submit cookie 方式。
+
+- **対象**: `/api` 配下の POST/PUT/PATCH/DELETE（ログイン・セットアップ含む）
+- **除外**: 有効な`X-Watcher-Key`付きリクエスト（watcher・ブラウザ拡張機能）
+- **トークン取得**: `GET /api/auth/csrf`
+  - レスポンスボディの`csrfToken`をフロントのメモリに保持
+  - 同じ値を`soeji_csrf_token` Cookie（httpOnly、SameSite=Strict、Path=/api）に設定
+- **検証**: Cookieと`X-CSRF-Token`ヘッダーの一致、およびHMAC署名
+  - 署名鍵は`CSRF_SECRET`（未設定時は`JWT_SECRET`）
+  - 失敗時は403（`code: "CSRF_INVALID"`）
+- **フロントエンド**: 状態変更リクエストは`csrfFetch`（`frontend/src/utils/csrf.ts`）を使用
+  - CSRFエラー時はトークンを再取得して1回だけ再試行
+- **関連ファイル**:
+  - `backend/src/middleware/csrf.ts`
+  - `frontend/src/utils/csrf.ts`
+
 ## CDN・Converter アーキテクチャ
 
 ### 画像配信フロー

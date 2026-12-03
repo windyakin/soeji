@@ -1,5 +1,6 @@
 import { ref, computed, type ComputedRef, type Ref } from "vue";
 import type { TagListItem } from "../types/api";
+import { csrfFetch } from "../utils/csrf";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "";
 
@@ -150,10 +151,9 @@ export function useTagSuggestions(): UseTagSuggestionsReturn {
       });
 
       // Send query via POST
-      const response = await fetch(`${API_BASE}/api/tags/suggest/query`, {
+      const response = await csrfFetch(`${API_BASE}/api/tags/suggest/query`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ sessionId, query: word, limit: 10 }),
       });
 

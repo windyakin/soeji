@@ -10,6 +10,7 @@ import {
   revokeRefreshToken,
   revokeAllUserRefreshTokens,
 } from "../services/jwt.js";
+import { issueCsrfToken } from "../middleware/csrf.js";
 import { authenticate, authenticateAllowPasswordChange, authenticateLocal, isAuthEnabled } from "../middleware/auth.js";
 import type { Response } from "express";
 import type {
@@ -66,6 +67,13 @@ function clearAuthCookies(res: Response): void {
 }
 
 export const authRouter = Router();
+
+// GET /api/auth/csrf - Issue CSRF token (also set as httpOnly cookie)
+authRouter.get("/csrf", (req, res) => {
+  const token = issueCsrfToken(req, res);
+  res.set("Cache-Control", "no-store");
+  res.json({ csrfToken: token });
+});
 
 // GET /api/auth/config - Get authentication configuration
 authRouter.get("/config", async (_req, res) => {
