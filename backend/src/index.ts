@@ -12,6 +12,7 @@ import { statsRouter } from "./routes/stats.js";
 import { authRouter } from "./routes/auth.js";
 import { usersRouter } from "./routes/users.js";
 import { uploadRouter } from "./routes/upload.js";
+import { csrfProtection } from "./middleware/csrf.js";
 import { initializeMeilisearch, initializeTagsIndex } from "./services/meilisearch.js";
 
 const app = express();
@@ -24,7 +25,7 @@ const dynamicCorsOptions: CorsOptionsDelegate<express.Request> = (req, callback)
     callback(null, {
       origin: /^(https:\/\/novelai.net|chrome-extension:\/\/[a-z0-9]+|moz-extension:\/\/[a-z0-9\-]+)$/,
       methods: ["GET","POST", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "X-Watcher-Key", "Authorization"],
+      allowedHeaders: ["Content-Type", "X-Watcher-Key", "X-CSRF-Token", "Authorization"],
     });
     return;
   }
@@ -43,6 +44,9 @@ app.use(
     skip: (req) => req.url === "/health",
   })
 );
+
+// CSRF protection for state-changing requests
+app.use("/api", csrfProtection);
 
 // Initialize Passport (no session)
 app.use(passport.initialize());

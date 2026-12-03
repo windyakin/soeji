@@ -1,5 +1,6 @@
 import { ref, computed } from "vue";
 import router from "../router";
+import { csrfFetch } from "../utils/csrf";
 import type {
   AuthUser,
   AuthConfigResponse,
@@ -99,9 +100,8 @@ async function doRefreshAccessToken(): Promise<boolean> {
   refreshPromise = (async () => {
     try {
       // Refresh token is read from httpOnly cookie by the server
-      const response = await fetch(`${API_BASE}/api/auth/refresh`, {
+      const response = await csrfFetch(`${API_BASE}/api/auth/refresh`, {
         method: "POST",
-        credentials: "include", // Send cookies
       });
 
       if (!response.ok) {
@@ -272,11 +272,10 @@ export function useAuth() {
     password: string
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      const response = await fetch(`${API_BASE}/api/auth/login`, {
+      const response = await csrfFetch(`${API_BASE}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
-        credentials: "include", // Receive and store cookies
       });
 
       if (!response.ok) {
@@ -308,7 +307,7 @@ export function useAuth() {
     setupKey: string
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      const response = await fetch(`${API_BASE}/api/auth/verify-setup-key`, {
+      const response = await csrfFetch(`${API_BASE}/api/auth/verify-setup-key`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ setupKey }),
@@ -333,11 +332,10 @@ export function useAuth() {
     setupKey: string
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      const response = await fetch(`${API_BASE}/api/auth/setup`, {
+      const response = await csrfFetch(`${API_BASE}/api/auth/setup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password, setupKey }),
-        credentials: "include", // Receive and store cookies
       });
 
       if (!response.ok) {
@@ -368,9 +366,8 @@ export function useAuth() {
   // Logout
   async function logout(): Promise<void> {
     try {
-      await fetch(`${API_BASE}/api/auth/logout`, {
+      await csrfFetch(`${API_BASE}/api/auth/logout`, {
         method: "POST",
-        credentials: "include", // Send cookies (server will clear them)
       });
     } catch (error) {
       console.error("Logout error:", error);

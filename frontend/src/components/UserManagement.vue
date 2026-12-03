@@ -11,6 +11,7 @@ import Password from 'primevue/password'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import { useAuth } from '../composables/useAuth'
+import { csrfFetch } from '../utils/csrf'
 import { useBackButtonClose } from '../composables/useBackButtonClose'
 import type { UserListItem, UserRole, CreateUserRequest } from '../types/auth'
 
@@ -91,12 +92,11 @@ async function createUser() {
 
   formLoading.value = true
   try {
-    const response = await fetch(`${API_BASE}/api/users`, {
+    const response = await csrfFetch(`${API_BASE}/api/users`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      credentials: 'include',
       body: JSON.stringify(newUser.value),
     })
 
@@ -130,9 +130,8 @@ async function deleteUser() {
 
   formLoading.value = true
   try {
-    const response = await fetch(`${API_BASE}/api/users/${userToDelete.value.id}`, {
+    const response = await csrfFetch(`${API_BASE}/api/users/${userToDelete.value.id}`, {
       method: 'DELETE',
-      credentials: 'include',
     })
 
     if (!response.ok) {

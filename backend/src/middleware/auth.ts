@@ -120,6 +120,12 @@ export function authenticateLocal(
 // Internal API key for watcher service (upload only)
 const WATCHER_API_KEY = process.env.WATCHER_API_KEY;
 
+// Check if the request carries a valid watcher API key
+export function isValidWatcherKey(req: Request): boolean {
+  const apiKey = req.headers["x-watcher-key"];
+  return !!WATCHER_API_KEY && apiKey === WATCHER_API_KEY;
+}
+
 /**
  * Authentication for upload endpoint only.
  * Accepts either:
@@ -132,8 +138,7 @@ export function authenticateUpload(
   next: NextFunction
 ) {
   // Check for internal API key in header (watcher service)
-  const apiKey = req.headers["x-watcher-key"];
-  if (WATCHER_API_KEY && apiKey === WATCHER_API_KEY) {
+  if (isValidWatcherKey(req)) {
     // Watcher authenticated via API key - upload role for upload only
     req.user = {
       id: "upload",
