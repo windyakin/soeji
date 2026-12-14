@@ -172,6 +172,7 @@ services:
       - JWT_SECRET
       - JWT_ACCESS_TOKEN_EXPIRES
       - JWT_REFRESH_TOKEN_EXPIRES_DAYS
+      - CSRF_SECRET
       # Setup key for initial admin account creation (required for setup)
       - SETUP_KEY
       # Watcher API key for internal authentication

@@ -41,6 +41,7 @@
 import { ref, computed, watch } from "vue";
 import type { UploadItem, UploadResponse } from "../types/upload";
 import { useAuth } from "./useAuth";
+import { CSRF_HEADER, getCsrfToken } from "../utils/csrf";
 
 // beforeunload event handler
 function handleBeforeUnload(event: BeforeUnloadEvent) {
@@ -51,6 +52,9 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
 }
 
 const API_BASE = import.meta.env.VITE_API_BASE || "";
+
+// Items already retried after a CSRF error (prevents infinite retry loops)
+const csrfRetriedItems = new WeakSet<UploadItem>();
 const MAX_CONCURRENT_UPLOADS = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
@@ -225,6 +229,8 @@ export function useUpload() {
       const formData = new FormData();
       formData.append("file", item.file);
 
+      const csrfToken = await getCsrfToken();
+
       const xhr = new XMLHttpRequest();
       item.xhr = xhr; // Store XHR for potential abort
 
@@ -242,6 +248,24 @@ export function useUpload() {
             const refreshed = await refreshAccessToken();
             if (refreshed) {
               // Reset and let queue processor retry
+              item.status = "pending";
+              item.progress = 0;
+              resolve();
+              return;
+            }
+          }
+
+          if (xhr.status === 403 && !csrfRetriedItems.has(item)) {
+            let isCsrfError = false;
+            try {
+              isCsrfError = JSON.parse(xhr.responseText)?.code === "CSRF_INVALID";
+            } catch {
+              // Not a JSON response
+            }
+            if (isCsrfError) {
+              // Refresh CSRF token and let queue processor retry once
+              csrfRetriedItems.add(item);
+              await getCsrfToken(true).catch(() => undefined);
               item.status = "pending";
               item.progress = 0;
               resolve();
@@ -310,6 +334,7 @@ export function useUpload() {
 
         xhr.open("POST", `${API_BASE}/api/upload`);
         xhr.withCredentials = true;
+        xhr.setRequestHeader(CSRF_HEADER, csrfToken);
         xhr.send(formData);
       });
     } catch (error) {

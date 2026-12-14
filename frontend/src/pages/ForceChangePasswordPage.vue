@@ -8,6 +8,7 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Popover from 'primevue/popover'
 import { useAuth } from '../composables/useAuth'
+import { csrfFetch } from '../utils/csrf'
 import VersionInfo from '../components/VersionInfo.vue'
 
 const API_BASE = import.meta.env.VITE_API_BASE || ''
@@ -64,12 +65,11 @@ async function handleSubmit() {
   isLoading.value = true
 
   try {
-    const response = await fetch(`${API_BASE}/api/auth/change-password`, {
+    const response = await csrfFetch(`${API_BASE}/api/auth/change-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      credentials: 'include',
       body: JSON.stringify({
         currentPassword,
         newPassword: newPassword.value,

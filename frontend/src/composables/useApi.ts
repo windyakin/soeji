@@ -1,6 +1,7 @@
 import { ref, computed } from "vue";
 import type { SearchResponse, SearchHit, BatchTagResponse, StatsResponse } from "../types/api";
 import { useAuth } from "./useAuth";
+import { csrfFetch } from "../utils/csrf";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "";
 
@@ -11,15 +12,15 @@ async function fetchWithAuth(
 ): Promise<Response> {
   const { refreshAccessToken, authEnabled } = useAuth();
 
-  // Always include credentials for cookie-based auth
-  let response = await fetch(url, { ...options, credentials: "include" });
+  // Always include credentials for cookie-based auth (and CSRF token for state-changing requests)
+  let response = await csrfFetch(url, options);
 
   // If 401 and auth is enabled, try to refresh token and retry
   if (response.status === 401 && authEnabled.value) {
     const refreshed = await refreshAccessToken();
     if (refreshed) {
       // Retry with refreshed cookies (preserve the signal if present)
-      response = await fetch(url, { ...options, credentials: "include" });
+      response = await csrfFetch(url, options);
     }
   }
 
