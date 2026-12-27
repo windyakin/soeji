@@ -11,7 +11,7 @@ COPY backend/package.json ./backend/
 
 # Copy prisma schema
 COPY backend/prisma ./backend/prisma
-COPY backend/prisma.config.ts ./backend/
+COPY backend/prisma.config.ts backend/prisma7.config.ts ./backend/
 
 # Install dependencies
 RUN npm ci -w @soeji/backend
