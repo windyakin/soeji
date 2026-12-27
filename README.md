@@ -121,6 +121,12 @@ npm run db:push -w @soeji/backend
 npm run dev
 ```
 
+### Prisma のバージョンとスキーマ管理
+
+Prisma 8 への段階的な移行中です。`npm run db:generate -w @soeji/backend` は、共通の `backend/prisma/schema.prisma` から Prisma 7 のクライアントと Prisma 8 のコントラクトを生成します。開発サーバーの起動時とビルド時にも自動で実行されます。
+
+アプリのクエリと既存のマイグレーションには引き続き Prisma 7 を使います。スキーマの同期やマイグレーションには、対応するバージョンを呼び出す `db:push` と `db:migrate` を使ってください。
+
 ## プロジェクト構成
 
 ```

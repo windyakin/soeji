@@ -66,13 +66,13 @@ npm run build -w @soeji/frontend
 npm run build -w @soeji/backend
 npm run build -w @soeji/watcher
 
-# Prismaクライアント生成
+# Prisma 7 クライアントと Prisma 8 コントラクトの生成
 npm run db:generate -w @soeji/backend
 
 # DBスキーマ同期（開発用）
 npm run db:push -w @soeji/backend
 
-# DBマイグレーション（本番用）
+# DBマイグレーション（開発用）
 npm run db:migrate -w @soeji/backend
 
 # タグ再インデックス（開発用）
@@ -325,7 +325,7 @@ admin権限ユーザーのみ利用可能：
 ### 起動順序
 
 1. postgres（healthcheck待ち）
-2. migrate（`prisma db push`実行後終了）
+2. migrate（`npm run db:push` 実行後終了）
 3. meilisearch, rustfs-setup
 4. backend, watcher（migrate完了後）
 5. converter（rustfs-setup完了後）
