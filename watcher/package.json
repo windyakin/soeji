@@ -15,7 +15,7 @@
     "@types/node": "^24.19.1",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "chokidar": "^5.0.0",
