@@ -46,7 +46,7 @@
     "dotenv": "^18.0.6",
     "express": "^5.0.1",
     "jsonwebtoken": "^9.0.2",
-    "meilisearch": "^0.62.0",
+    "meilisearch": "^0.64.0",
     "morgan": "^1.12.1",
     "multer": "^2.4.0",
     "passport": "^0.7.0",
